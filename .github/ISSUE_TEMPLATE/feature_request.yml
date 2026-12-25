@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement for HVAC workload assessment or decision reporting
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What decision or workflow problem does this solve for HVAC owners or office leads?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the simplest version of this feature.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any existing workflow or manual workaround?

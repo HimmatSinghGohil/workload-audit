@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a bug or unexpected behavior in Workload Audit
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Briefly describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Landing page (/)
+        - Workspace (/app, /signin)
+        - CSV import / export
+        - Analysis report / cost math
+        - Launch HQ (/admin)
+        - Express API / webhooks
+        - Firestore security rules
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser/OS or Node.js version (do NOT paste API keys, emails, or real customer CSV rows).

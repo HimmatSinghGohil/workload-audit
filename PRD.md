@@ -10,14 +10,14 @@ Owner-operators and operations leads at independent U.S. HVAC shops (3–30 tech
 Heatwave spikes (60 to 297 calls/day) and 25–35% dispatcher turnover push owners into gut-feel payroll hires without measuring how many hours are repetitive calls, scheduling, and invoice chasing their existing ServiceTitan, Housecall Pro, or Jobber stack—plus $0.08/min AI voice tools—can absorb.
 
 ## Hero Feature (`data-processing`)
-**The Hire-or-Automate Verdict**: Owner enters shop profile, current software stack, and five days of office workload (manually or via CSV). A server-side AI pipeline normalizes the response to a fixed schema returning `DON'T HIRE`, `HIRE PART-TIME`, or `HIRE FULL-TIME`, a costed automation plan, payroll math, and a 90-day roadmap.
+**The Hire-or-Automate Verdict**: Owner enters shop profile, seasonal context, editable cost assumptions, current software stack, and five days of office workload (manually or via server-validated CSV preview). A server-side AI pipeline short-circuits sparse logs (`INSUFFICIENT_DATA` when `< 3` weekdays or `< 4h`) and otherwise normalizes the response across six balanced outcomes (`HIRE_FULL_TIME`, `HIRE_PART_TIME`, `OUTSOURCE_TASKS`, `IMPROVE_WORKFLOW`, `AUTOMATE_WORKFLOWS`, `WAIT_AND_GATHER`), a costed workflow/automation plan, transparent cost math, and a 90-day action plan.
 
 ## MVP Scope
-1. **Hire-or-Automate Verdict (Hero)**: Guided 5-day workload & software intake (with CSV import) processed server-side into a strict-schema verdict report.
-2. **Saved Audits Workspace**: Owner-scoped Firestore history to reopen, print/copy, or delete past audits.
-3. **Interactive 90-Day Roadmap**: Persistent per-audit checklist tracking turned-on automations and rollout steps.
+1. **Hire-or-Automate Verdict (Hero)**: Guided 5-day workload & software intake (with drafts and server-validated CSV preview) processed server-side into a strict-schema report with a 5×5 workload heatmap.
+2. **Saved Audits Workspace**: Owner-scoped Firestore history to search, filter, resume drafts, export `.txt`/formula-safe `.csv`, print/copy, or delete past audits.
+3. **Interactive 90-Day Roadmap**: Persistent per-audit checklist tracking rollout steps (gracefully unavailable when `INSUFFICIENT_DATA`).
 4. **Google Auth & Isolation**: Sign in with Google (tolerating null `displayName`) with per-user API and database authorization.
-5. **Plan Stub & Analytics**: Free access inside `/app`, stubbed paid checkout (`$750` Audit / `$297/mo` Watch), and event tracking (`signup`, `hero_feature_used`, `pricing_viewed`, `checkout_clicked`).
+5. **Honest Billing Status & Analytics**: Free access inside `/app`, disabled **Not configured** checkout state until Stripe/Polar keys and live checkout sessions are enabled, raw-body HMAC-SHA256 webhook verification stub, and event tracking (`signup`, `hero_feature_used`, `pricing_viewed`, `checkout_clicked`).
 
 ## Success Criteria
 - Signed-in owner generates and saves a normalized verdict in <30s.
