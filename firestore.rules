@@ -1,0 +1,202 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/settings/launch_hq)
+        && get(/databases/$(database)/documents/settings/launch_hq).data.ownerUid == request.auth.uid;
+    }
+
+    match /settings/launch_hq {
+      function isValidSettings(data) {
+        return (
+          data.keys().hasAll(['ownerUid', 'ownerEmail', 'liveUrl', 'visitors', 'checklist', 'claimedAt', 'updatedAt'])
+          && data.keys().hasOnly(['ownerUid', 'ownerEmail', 'liveUrl', 'visitors', 'checklist', 'claimedAt', 'updatedAt'])
+        ) && (
+          data.ownerUid is string
+          && data.ownerUid.size() >= 1
+          && data.ownerUid.size() <= 128
+          && data.ownerEmail is string
+          && data.ownerEmail.size() >= 5
+          && data.ownerEmail.size() <= 254
+        ) && (
+          data.liveUrl is string
+          && data.liveUrl.size() <= 300
+          && data.visitors is number
+          && data.visitors >= 0
+          && data.visitors <= 10000000
+          && data.updatedAt == request.time
+        ) && (
+          data.checklist is map
+          && data.checklist.keys().hasOnly(['pageLive', 'channel1', 'channel2', 'channel3', 'dmsSent', 'hundredVisitors', 'readVerdict'])
+          && data.checklist.keys().hasAll(['pageLive', 'channel1', 'channel2', 'channel3', 'dmsSent', 'hundredVisitors', 'readVerdict'])
+          && data.checklist.pageLive is bool
+          && data.checklist.channel1 is bool
+          && data.checklist.channel2 is bool
+          && data.checklist.channel3 is bool
+          && data.checklist.dmsSent is bool
+          && data.checklist.hundredVisitors is bool
+          && data.checklist.readVerdict is bool
+        );
+      }
+
+      allow get: if request.auth != null
+        && request.auth.token.email_verified == true
+        && (resource == null || resource.data.ownerUid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && isValidSettings(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.claimedAt == request.time;
+      allow update: if request.auth != null
+        && request.auth.token.email_verified == true
+        && resource.data.ownerUid == request.auth.uid
+        && isValidSettings(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.ownerEmail == resource.data.ownerEmail
+        && request.resource.data.claimedAt == resource.data.claimedAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liveUrl', 'visitors', 'checklist', 'updatedAt']);
+      allow list, delete: if false;
+    }
+
+    match /leads/{leadId} {
+      function isValidLead(data) {
+        return (
+          data.keys().hasAll(['email', 'timestamp', 'source'])
+          && data.keys().hasOnly(['email', 'timestamp', 'source', 'tier'])
+        ) && (
+          data.email is string
+          && data.email.size() >= 5
+          && data.email.size() <= 254
+          && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        ) && (
+          data.timestamp == request.time
+          && data.source in ['hero', 'sample_verdict', 'final_cta', 'pricing_tier']
+        ) && (
+          !('tier' in data)
+          || data.tier in [
+            'Workload Snapshot (Free)',
+            'Five-Day Workload Audit ($750)',
+            'Workload Watch ($297/mo)'
+          ]
+        );
+      }
+
+      allow create: if leadId.size() <= 128
+        && leadId.matches('^[a-zA-Z0-9_-]+$')
+        && isValidLead(request.resource.data);
+      allow get, list: if isOwner();
+      allow update, delete: if false;
+    }
+
+    match /users/{userId} {
+      function isValidProfile(data) {
+        return (
+          data.keys().hasAll(['uid', 'email', 'displayName', 'shopName', 'plan', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['uid', 'email', 'displayName', 'shopName', 'plan', 'createdAt', 'updatedAt'])
+        ) && (
+          data.uid == request.auth.uid
+          && data.email is string
+          && data.email.size() >= 5
+          && data.email.size() <= 254
+        ) && (
+          (data.displayName == null || (data.displayName is string && data.displayName.size() <= 120))
+          && data.shopName is string
+          && data.shopName.size() <= 120
+          && data.plan in ['snapshot_free', 'audit_750', 'watch_297']
+          && data.updatedAt == request.time
+        );
+      }
+
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && isValidProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.plan == 'snapshot_free';
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && isValidProfile(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.plan == resource.data.plan
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'shopName', 'email', 'updatedAt']);
+      allow list, delete: if false;
+    }
+
+    match /audits/{auditId} {
+      function isValidAudit(data) {
+        return (
+          data.keys().hasAll(['ownerUid', 'shopName', 'techCount', 'targetRole', 'loadedAnnualSalary', 'softwareStack', 'notes', 'days', 'verdict', 'roadmapCompleted', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['ownerUid', 'status', 'shopName', 'techCount', 'targetRole', 'loadedAnnualSalary', 'softwareStack', 'notes', 'days', 'dataSource', 'seasonContext', 'assessmentPeriod', 'assumptions', 'verdict', 'roadmapCompleted', 'createdAt', 'updatedAt'])
+        ) && (
+          data.ownerUid == request.auth.uid
+          && data.shopName is string
+          && data.shopName.size() >= 1
+          && data.shopName.size() <= 120
+          && data.targetRole in ['Dispatcher', 'CSR', 'Office Admin']
+        ) && (
+          data.techCount is number
+          && data.techCount >= 1
+          && data.techCount <= 100
+          && data.loadedAnnualSalary is number
+          && data.loadedAnnualSalary >= 25000
+          && data.loadedAnnualSalary <= 180000
+        ) && (
+          data.softwareStack is list
+          && data.softwareStack.size() >= 1
+          && data.softwareStack.size() <= 10
+          && data.notes is string
+          && data.notes.size() <= 2000
+        ) && (
+          data.days is list
+          && data.days.size() == 5
+          && (data.verdict == null || data.verdict is map)
+          && data.roadmapCompleted is list
+          && data.roadmapCompleted.size() <= 12
+          && data.updatedAt == request.time
+        ) && (
+          (!('status' in data) || data.status in ['draft', 'completed'])
+          && (!('dataSource' in data) || data.dataSource in ['estimate', 'observed', 'csv_import'])
+          && (!('assessmentPeriod' in data) || (data.assessmentPeriod is string && data.assessmentPeriod.size() <= 80))
+        );
+      }
+
+      allow get, list: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null
+        && auditId.size() <= 128
+        && auditId.matches('^[a-zA-Z0-9_-]+$')
+        && isValidAudit(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && isValidAudit(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /analytics_events/{eventId} {
+      allow create: if eventId.size() <= 128
+        && eventId.matches('^[a-zA-Z0-9_-]+$')
+        && request.resource.data.keys().hasAll(['eventName', 'path', 'timestamp'])
+        && request.resource.data.keys().hasOnly(['eventName', 'path', 'tier', 'userId', 'timestamp'])
+        && request.resource.data.eventName in ['signup', 'hero_feature_used', 'pricing_viewed', 'checkout_clicked']
+        && request.resource.data.path is string
+        && request.resource.data.path.size() >= 1
+        && request.resource.data.path.size() <= 120
+        && request.resource.data.timestamp == request.time
+        && (!('tier' in request.resource.data) || (request.resource.data.tier is string && request.resource.data.tier.size() <= 64))
+        && (!('userId' in request.resource.data) || (request.resource.data.userId is string && request.resource.data.userId.size() <= 128));
+      allow get, list: if isOwner();
+      allow update, delete: if false;
+    }
+  }
+}

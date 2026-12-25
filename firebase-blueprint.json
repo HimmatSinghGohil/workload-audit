@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "An independent HVAC owner email signup captured from the Workload Audit landing page.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "source": {
+          "type": "string",
+          "enum": ["hero", "sample_verdict", "final_cta", "pricing_tier"],
+          "maxLength": 32
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "Workload Snapshot (Free)",
+            "Five-Day Workload Audit ($750)",
+            "Workload Watch ($297/mo)"
+          ],
+          "maxLength": 64
+        }
+      },
+      "required": ["email", "timestamp", "source"]
+    },
+    "LaunchHqSettings": {
+      "title": "LaunchHqSettings",
+      "description": "Singleton settings document claiming ownership for the first Google account to sign in to /admin.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "liveUrl": { "type": "string", "maxLength": 300 },
+        "visitors": { "type": "number" },
+        "checklist": { "type": "object" },
+        "claimedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerEmail", "liveUrl", "visitors", "checklist", "claimedAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated HVAC owner profile inside /app. Tolerates null displayName from Google Auth.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 254 },
+        "displayName": { "type": ["string", "null"], "maxLength": 120 },
+        "shopName": { "type": "string", "maxLength": 120 },
+        "plan": { "type": "string", "enum": ["snapshot_free", "audit_750", "watch_297"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "shopName", "plan", "createdAt", "updatedAt"]
+    },
+    "WorkloadAudit": {
+      "title": "WorkloadAudit",
+      "description": "Owner-scoped five-day HVAC workload audit intake (draft or completed) and normalized recommendation.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "completed"] },
+        "shopName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "techCount": { "type": "number" },
+        "targetRole": { "type": "string", "enum": ["Dispatcher", "CSR", "Office Admin"] },
+        "loadedAnnualSalary": { "type": "number" },
+        "softwareStack": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "days": { "type": "array" },
+        "dataSource": { "type": "string", "enum": ["estimate", "observed", "csv_import"] },
+        "seasonContext": { "type": "string", "maxLength": 64 },
+        "assessmentPeriod": { "type": "string", "maxLength": 80 },
+        "assumptions": { "type": "object" },
+        "verdict": { "type": ["object", "null"] },
+        "roadmapCompleted": { "type": "array", "items": { "type": "boolean" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "shopName",
+        "techCount",
+        "targetRole",
+        "loadedAnnualSalary",
+        "softwareStack",
+        "notes",
+        "days",
+        "verdict",
+        "roadmapCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Funnel telemetry event for signup, hero_feature_used, pricing_viewed, and checkout_clicked.",
+      "type": "object",
+      "properties": {
+        "eventName": {
+          "type": "string",
+          "enum": ["signup", "hero_feature_used", "pricing_viewed", "checkout_clicked"]
+        },
+        "path": { "type": "string", "maxLength": 120 },
+        "tier": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventName", "path", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Publicly creatable email signup records readable only by the Launch HQ owner."
+    },
+    "/settings/launch_hq": {
+      "schema": { "$ref": "#/entities/LaunchHqSettings" },
+      "description": "Singleton owner-claim and Launch HQ state document."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document readable and writable strictly by the owning authenticated user."
+    },
+    "/audits/{auditId}": {
+      "schema": { "$ref": "#/entities/WorkloadAudit" },
+      "description": "User-owned five-day workload audits readable and writable strictly by ownerUid."
+    },
+    "/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Write-only funnel events readable only by the Launch HQ owner."
+    }
+  }
+}

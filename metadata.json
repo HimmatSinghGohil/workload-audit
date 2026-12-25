@@ -1,0 +1,6 @@
+{
+  "name": "Workload Audit",
+  "description": "A five-day workload audit for HVAC shops with 5–20 techs. Get a flat-price hire-or-automate verdict before you add $50K to payroll.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
