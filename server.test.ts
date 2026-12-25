@@ -166,6 +166,12 @@ test('Express API enforces auth (401), cross-user isolation (403), validation (4
       const billingBody = (await billingRes.json()) as { status: string; configured: boolean };
       assert.equal(billingBody.status, 'not_configured');
       assert.equal(billingBody.configured, false);
+
+      // 7. Unknown /api/* routes return JSON 404 (not SPA HTML)
+      const missingApiRes = await fetch(`${base}/api/nonexistent`);
+      assert.equal(missingApiRes.status, 404);
+      const missingApiBody = (await missingApiRes.json()) as { error: string };
+      assert.match(missingApiBody.error, /not found/i);
     },
   );
 });

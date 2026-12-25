@@ -115,6 +115,15 @@ export function AuditDetailPage() {
     };
   }, [auditId]);
 
+  useEffect(() => {
+    if (!audit) return;
+    const prevTitle = document.title;
+    document.title = `${audit.shopName || 'Audit Report'} — Workload Audit`;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [audit]);
+
   async function handleCopyReport() {
     if (!audit) return;
     const text = buildPlainTextReport(audit);

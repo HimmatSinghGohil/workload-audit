@@ -89,7 +89,25 @@ export function NewAuditPage() {
 
   useEffect(() => {
     if (!draftIdParam) {
+      setActiveDraftId(null);
       setLoadingDraft(false);
+      setDraftLoadError(null);
+      setShopName('');
+      setTechCount('10');
+      setTargetRole('Dispatcher');
+      setAssessmentPeriod('Recent 5-weekday sample');
+      setDataSource('estimate');
+      setSeasonContext('Normal week');
+      setAssumptions({ ...DEFAULT_ASSUMPTIONS });
+      setSoftwareStack(['ServiceTitan']);
+      setNotes('');
+      setDays(createEmptyDays());
+      setCsvPreview(null);
+      setCsvFeedback(null);
+      setCsvError(null);
+      setDraftSavedNotice(null);
+      setFormError(null);
+      setApiError(null);
       return;
     }
 
@@ -130,8 +148,13 @@ export function NewAuditPage() {
 
   const totals = computeWorkloadTotals(days);
   const loadedAnnualSalary = computeLoadedAnnualCost(assumptions);
+  const safeWeeks =
+    assumptions.workWeeksPerYear > 0
+      ? assumptions.workWeeksPerYear
+      : DEFAULT_ASSUMPTIONS.workWeeksPerYear;
   const effectiveHourlyRate =
-    Math.round((loadedAnnualSalary / (assumptions.workWeeksPerYear * 40)) * 100) / 100;
+    Math.round((loadedAnnualSalary / (safeWeeks * 40)) * 100) / 100;
+  const isSalaryOutOfRange = loadedAnnualSalary < 25000 || loadedAnnualSalary > 180000;
   const partTimeEstimateUsd = Math.round(loadedAnnualSalary * assumptions.partTimeFactor);
   const progressPercent = Math.round((totals.loggedDaysCount / 5) * 100);
 
@@ -155,6 +178,7 @@ export function NewAuditPage() {
     const parsed = Number(raw);
     if (!Number.isFinite(parsed)) return;
     setAssumptions((prev) => ({ ...prev, [key]: parsed }));
+    if (draftSavedNotice) setDraftSavedNotice(null);
     if (formError) setFormError(null);
   }
 
@@ -162,6 +186,7 @@ export function NewAuditPage() {
     setSoftwareStack((prev) =>
       prev.includes(tool) ? prev.filter((item) => item !== tool) : [...prev, tool],
     );
+    if (draftSavedNotice) setDraftSavedNotice(null);
     if (formError) setFormError(null);
   }
 
@@ -175,6 +200,7 @@ export function NewAuditPage() {
     setDays((prev) =>
       prev.map((day, i) => (i === index ? { ...day, [field]: safeVal } : day)),
     );
+    if (draftSavedNotice) setDraftSavedNotice(null);
     if (formError) setFormError(null);
   }
 
@@ -241,6 +267,7 @@ export function NewAuditPage() {
     if (!csvPreview) return;
     setDays(csvPreview.result.days);
     setDataSource('csv_import');
+    setDraftSavedNotice(null);
     setCsvFeedback(
       `Applied ${csvPreview.result.rowsImported} validated weekday row(s) from "${csvPreview.fileName}". Review hours below before saving or running analysis.`,
     );
@@ -391,6 +418,7 @@ export function NewAuditPage() {
                 value={shopName}
                 onChange={(e) => {
                   setShopName(e.target.value);
+                  if (draftSavedNotice) setDraftSavedNotice(null);
                   if (formError) setFormError(null);
                 }}
                 placeholder="e.g. Summit Air & Heat"
@@ -411,7 +439,10 @@ export function NewAuditPage() {
                 min={1}
                 max={100}
                 value={techCount}
-                onChange={(e) => setTechCount(e.target.value)}
+                onChange={(e) => {
+                  setTechCount(e.target.value);
+                  if (draftSavedNotice) setDraftSavedNotice(null);
+                }}
                 className="form-input mt-1.5 tabular-nums"
               />
             </div>
@@ -426,7 +457,10 @@ export function NewAuditPage() {
               <select
                 id="audit-target-role"
                 value={targetRole}
-                onChange={(e) => setTargetRole(e.target.value as TargetRole)}
+                onChange={(e) => {
+                  setTargetRole(e.target.value as TargetRole);
+                  if (draftSavedNotice) setDraftSavedNotice(null);
+                }}
                 className="form-input mt-1.5"
               >
                 {TARGET_ROLES.map((role) => (
@@ -449,7 +483,10 @@ export function NewAuditPage() {
                 type="text"
                 maxLength={80}
                 value={assessmentPeriod}
-                onChange={(e) => setAssessmentPeriod(e.target.value)}
+                onChange={(e) => {
+                  setAssessmentPeriod(e.target.value);
+                  if (draftSavedNotice) setDraftSavedNotice(null);
+                }}
                 placeholder="e.g. Week of May 4–8"
                 className="form-input mt-1.5"
               />
@@ -465,7 +502,10 @@ export function NewAuditPage() {
               <select
                 id="audit-data-source"
                 value={dataSource}
-                onChange={(e) => setDataSource(e.target.value as DataSourceType)}
+                onChange={(e) => {
+                  setDataSource(e.target.value as DataSourceType);
+                  if (draftSavedNotice) setDraftSavedNotice(null);
+                }}
                 className="form-input mt-1.5"
               >
                 {(Object.keys(DATA_SOURCE_LABELS) as DataSourceType[]).map((key) => (
@@ -486,7 +526,10 @@ export function NewAuditPage() {
               <select
                 id="audit-season"
                 value={seasonContext}
-                onChange={(e) => setSeasonContext(e.target.value as SeasonContext)}
+                onChange={(e) => {
+                  setSeasonContext(e.target.value as SeasonContext);
+                  if (draftSavedNotice) setDraftSavedNotice(null);
+                }}
                 className="form-input mt-1.5"
               >
                 {SEASON_OPTIONS.map((season) => (
@@ -539,7 +582,10 @@ export function NewAuditPage() {
               rows={3}
               maxLength={2000}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                if (draftSavedNotice) setDraftSavedNotice(null);
+              }}
               placeholder="e.g. Calls spike on hot Mondays, we miss calls after 4pm, and estimates sit without follow-up."
               className="form-input mt-1.5 min-h-[96px]"
             />
@@ -669,6 +715,22 @@ export function NewAuditPage() {
               </p>
             </div>
           </div>
+
+          {isSalaryOutOfRange && (
+            <p
+              role="alert"
+              className="mt-3 flex items-start gap-2 rounded-[var(--radius)] border border-[var(--color-accent)] bg-[var(--color-surface-subtle)] p-3 text-[13px] leading-[1.5] text-[var(--color-text-primary)]"
+            >
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>
+                Estimated loaded annual salary (${loadedAnnualSalary.toLocaleString('en-US')}) is outside the supported range ($25,000–$180,000). Adjust base salary or payroll burden multiplier before saving or generating your verdict.
+              </span>
+            </p>
+          )}
         </section>
 
         {/* Section 3: Five-day workload log + server-validated CSV upload */}

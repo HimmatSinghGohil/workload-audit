@@ -661,6 +661,11 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
+  // Ensure unknown /api/* paths return JSON 404 instead of SPA index.html
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   // Catch malformed JSON or oversized payload errors cleanly
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
     if (err && typeof err === 'object' && 'status' in err) {

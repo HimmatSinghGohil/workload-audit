@@ -501,3 +501,24 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  html,
+  body,
+  .ops-dark {
+    --color-background: #FFFFFF;
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F4F4F0;
+    --color-border: #CFCFC7;
+    --color-text-primary: #111827;
+    --color-text-muted: #4B5563;
+    --color-accent: #93400F;
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+  }
+
+  .ops-dark a {
+    color: #111827 !important;
+  }
+}

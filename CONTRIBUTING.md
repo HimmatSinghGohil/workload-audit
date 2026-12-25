@@ -11,7 +11,7 @@ Thank you for helping improve Workload Audit! Contributions that tighten accurac
    ```
 2. Use Node.js 22+ (`.nvmrc`) and install dependencies:
    ```bash
-   npm ci
+   bun install --frozen-lockfile # or: npm install
    ```
 3. Copy `.env.example` to `.env` and add a local `GEMINI_API_KEY` if testing live AI recommendations.
 4. Start the development server:

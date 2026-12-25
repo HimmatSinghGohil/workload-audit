@@ -165,7 +165,9 @@ service cloud.firestore {
         ) && (
           (!('status' in data) || data.status in ['draft', 'completed'])
           && (!('dataSource' in data) || data.dataSource in ['estimate', 'observed', 'csv_import'])
+          && (!('seasonContext' in data) || (data.seasonContext is string && data.seasonContext.size() <= 64))
           && (!('assessmentPeriod' in data) || (data.assessmentPeriod is string && data.assessmentPeriod.size() <= 80))
+          && (!('assumptions' in data) || (data.assumptions is map && data.assumptions.size() <= 8))
         );
       }
 

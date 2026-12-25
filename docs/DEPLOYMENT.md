@@ -24,7 +24,7 @@ Configure these in your hosting environment (Cloud Run, Docker, or Node host). N
 ## Build & Start
 
 ```bash
-npm ci
+bun install --frozen-lockfile # or: npm install
 npm run verify      # tsc --noEmit, eslint firestore.rules, node:test suite, vite build
 NODE_ENV=production npm start
 ```

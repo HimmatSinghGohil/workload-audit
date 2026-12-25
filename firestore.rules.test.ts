@@ -298,6 +298,8 @@ test('rules file enforces /users (tolerating null displayName), /audits owner is
   assert.match(src, /match \/audits\/\{auditId\}/);
   assert.match(src, /allow get, list: if request\.auth != null && resource\.data\.ownerUid == request\.auth\.uid;/);
   assert.match(src, /data\.verdict == null \|\| data\.verdict is map/);
+  assert.match(src, /data\.seasonContext is string && data\.seasonContext\.size\(\) <= 64/);
+  assert.match(src, /data\.assumptions is map && data\.assumptions\.size\(\) <= 8/);
   assert.match(src, /request\.resource\.data\.ownerUid == resource\.data\.ownerUid/);
   assert.match(src, /request\.resource\.data\.createdAt == resource\.data\.createdAt/);
   assert.match(src, /match \/analytics_events\/\{eventId\}/);

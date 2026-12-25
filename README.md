@@ -116,7 +116,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed module boundaries,
 
 ### Prerequisites
 - **Node.js 22+** (see `.nvmrc`)
-- **npm 10+**
+- **Bun 1.x** (matches committed `bun.lock`) or **npm 10+**
 - A Firebase project with **Google Sign-In** and **Cloud Firestore** enabled
 - A **Gemini API key** from Google AI Studio (server-side only)
 
@@ -124,7 +124,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed module boundaries,
 ```bash
 git clone https://github.com/HimmatSinghGohil/workload-audit.git
 cd workload-audit
-npm ci
+bun install --frozen-lockfile # or: npm install
 ```
 
 ### 2. Configure environment variables
